@@ -66,17 +66,18 @@ pip install -r requirements.txt
 ### 1. Configure Search Query
 Edit `fetch_pdb_ids.py` to define your RCSB Search JSON payload.
 
-```python
-import pandas as pd
-import requests
-
-SEARCH_URL = "https://search.rcsb.org/rcsbsearch/v2/query"
-
 ## What This Specific Query Filters For:
 1. Experimental Method: Solved via X-RAY DIFFRACTION.
 2. Keywords: Contains protein in PDB structure keywords.
 3. SCOP Classification: Belongs to the "All alpha proteins" structural class.
 4. Exclusions: Excludes structures classified as "Membrane and cell surface proteins and peptides".
+
+
+```python
+import pandas as pd
+import requests
+
+SEARCH_URL = "https://search.rcsb.org/rcsbsearch/v2/query"
 
 QUERY_PAYLOAD = {
     "query": {

@@ -72,38 +72,127 @@ import requests
 
 SEARCH_URL = "https://search.rcsb.org/rcsbsearch/v2/query"
 
-# Example: Retrieve Homo sapiens structures with X-Ray Resolution < 2.5 Å
+## What This Specific Query Filters For:
+1. Experimental Method: Solved via X-RAY DIFFRACTION.
+2. Keywords: Contains protein in PDB structure keywords.
+3. SCOP Classification: Belongs to the "All alpha proteins" structural class.
+4. Exclusions: Excludes structures classified as "Membrane and cell surface proteins and peptides".
+
 QUERY_PAYLOAD = {
     "query": {
+  "query": {
+    "type": "group",
+    "logical_operator": "and",
+    "nodes": [
+      {
         "type": "group",
-        "logical_operator": "and",
         "nodes": [
-            {
-                "type": "terminal",
-                "service": "text",
-                "parameters": {
-                    "attribute": "rcsb_entity_source_organism.taxonomy_lineage.name",
-                    "operator": "exact_match",
-                    "value": "Homo sapiens",
-                },
-            },
-            {
-                "type": "terminal",
-                "service": "text",
-                "parameters": {
-                    "attribute": "rcsb_entry_info.diffrn_resolution_high.value",
-                    "operator": "less_or_equal",
-                    "value": 2.5,
-                },
-            },
+          {
+            "type": "terminal",
+            "service": "text",
+            "parameters": {
+              "attribute": "exptl.method",
+              "operator": "exact_match",
+              "negation": False,
+              "value": "X-RAY DIFFRACTION"
+            }
+          },
+          {
+            "type": "terminal",
+            "service": "text",
+            "parameters": {
+              "attribute": "struct_keywords.pdbx_keywords",
+              "operator": "contains_phrase",
+              "negation": False,
+              "value": "protein"
+            }
+          },
+          {
+            "type": "group",
+            "label": "__refinements__",
+            "logical_operator": "and",
+            "nodes": [
+              {
+                "type": "group",
+                "logical_operator": "and",
+                "nodes": [
+                  {
+                    "type": "terminal",
+                    "service": "text",
+                    "parameters": {
+                      "attribute": "rcsb_polymer_instance_annotation.annotation_lineage.name",
+                      "operator": "exact_match",
+                      "negation": False,
+                      "value": "All alpha proteins"
+                    }
+                  },
+                  {
+                    "type": "terminal",
+                    "service": "text",
+                    "parameters": {
+                      "attribute": "rcsb_polymer_instance_annotation.type",
+                      "operator": "exact_match",
+                      "value": "SCOP",
+                      "negation": False
+                    }
+                  }
+                ],
+                "label": "nested-attribute"
+              },
+              {
+                "type": "group",
+                "logical_operator": "or",
+                "nodes": [
+                  {
+                    "type": "terminal",
+                    "service": "text",
+                    "parameters": {
+                      "attribute": "rcsb_polymer_instance_annotation.annotation_lineage.name",
+                      "operator": "exact_match",
+                      "negation": True,
+                      "value": "Membrane and cell surface proteins and peptides"
+                    }
+                  },
+                  {
+                    "type": "terminal",
+                    "service": "text",
+                    "parameters": {
+                      "attribute": "rcsb_polymer_instance_annotation.type",
+                      "operator": "exact_match",
+                      "value": "SCOP",
+                      "negation": True
+                    }
+                  }
+                ],
+                "label": "nested-attribute"
+              }
+            ]
+          }
         ],
+        "logical_operator": "and"
+      }
+    ],
+    "label": "text"
+  },
+  "return_type": "entry",
+  "request_options": {
+    "paginate": {
+      "start": 0,
+      "rows": 5000
     },
-    "return_type": "entry",
-    "request_options": {
-        "paginate": {"start": 0, "rows": 50},
-        "results_content_type": ["experimental"],
-    },
+    "results_content_type": [
+      "experimental"
+    ],
+    "sort": [
+      {
+        "sort_by": "score",
+        "direction": "desc"
+      }
+    ],
+    "scoring_strategy": "combined"
+  }
 }
+
 ```
 
 ### 2. Run Script

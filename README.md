@@ -1,4 +1,4 @@
-🧬 RCSB PDB ID Extractor
+## 🧬 RCSB PDB ID Extractor
 
 A streamlined Python tool designed to programmatically query the **RCSB Protein Data Bank (PDB) Search API v2**, parse complex structural queries, and export matching PDB identifiers directly to structured CSV datasets for bioinformatic analysis.
 

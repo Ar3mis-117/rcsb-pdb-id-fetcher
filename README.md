@@ -1,9 +1,5 @@
 🧬 RCSB PDB ID Extractor
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![API: RCSB v2](https://img.shields.io/badge/API-RCSB_Search_v2-green.svg)](https://search.rcsb.org/)
-[![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-
 A streamlined Python tool designed to programmatically query the **RCSB Protein Data Bank (PDB) Search API v2**, parse complex structural queries, and export matching PDB identifiers directly to structured CSV datasets for bioinformatic analysis.
 
 ---
@@ -35,53 +31,45 @@ A streamlined Python tool designed to programmatically query the **RCSB Protein 
 
 ---
 
-## 🛠️ Installation & Setup
+## 🚀 Quick Start
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-username/rcsb-pdb-extractor.git
-cd rcsb-pdb-extractor
-```
+### 1. Configure Search Query
+Replace  `'Your Query in JSON format from the RCSB website'` to define your RCSB Search JSON payload.
 
-### 2. Set Up Virtual Environment (Recommended)
-```bash
-# On macOS/Linux
-python3 -m venv venv
-source venv/bin/activate
 
-# On Windows
-python -m venv venv
-venv\Scripts\activate
-```
+```python
+import requests
+import pandas as pd
 
-### 3. Install Dependencies
-```bash
-pip install -r requirements.txt
+SEARCH_URL = "https://search.rcsb.org/rcsbsearch/v2/query"
+
+query = {"query": 'Your Query in JSON format from the RCSB website'}
+
+response = requests.post(SEARCH_URL, json=query)
+response.raise_for_status()
+
+results = response.json()
+
+ids = [x["identifier"] for x in results.get("result_set", [])]
+
+print(f"Found {len(ids)} structures.")
+
+df = pd.DataFrame(ids, columns=["PDB_ID"])
+df.to_csv("all_alpha_proteins.csv", index=False)
+
+print(df.head())
 ```
 
 ---
 
-## 🚀 Quick Start
+### 2. Copy the python script and paste it in Google Colab and run
 
-### 1. Configure Search Query
-Edit `fetch_pdb_ids.py` to define your RCSB Search JSON payload.
+---
 
-## What This Specific Query Filters For:
-1. Experimental Method: Solved via X-RAY DIFFRACTION.
-2. Keywords: Contains protein in PDB structure keywords.
-3. SCOP Classification: Belongs to the "All alpha proteins" structural class.
-4. Exclusions: Excludes structures classified as "Membrane and cell surface proteins and peptides".
-
+### 3.Example query 
 
 ```python
-import pandas as pd
-import requests
-
-SEARCH_URL = "https://search.rcsb.org/rcsbsearch/v2/query"
-
-QUERY_PAYLOAD = {
-    "query": {
-  "query": {
+query = {"query" : {
     "type": "group",
     "logical_operator": "and",
     "nodes": [
@@ -193,19 +181,18 @@ QUERY_PAYLOAD = {
     "scoring_strategy": "combined"
   }
 }
-
 ```
 
-### 2. Run Script
-```bash
-python fetch_pdb_ids.py
-```
+## What This Specific Query Filters For:
+1. Experimental Method: Solved via X-RAY DIFFRACTION.
+2. Keywords: Contains protein in PDB structure keywords.
+3. SCOP Classification: Belongs to the "All alpha proteins" structural class.
+4. Exclusions: Excludes structures classified as "Membrane and cell surface proteins and peptides".
 
-### 3. Output Preview
+---
+
+### 4. Output Preview
 ```text
-[INFO] Successfully queried RCSB Search API.
-[INFO] Found 50 structures matching criteria.
-[INFO] Data saved to 'pdb_identifiers.csv'.
 
   PDB_ID
 0   4HHB
